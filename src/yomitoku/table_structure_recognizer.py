@@ -7,6 +7,7 @@ import torchvision.transforms as T
 from PIL import Image
 
 from .constants import ROOT_DIR
+from .utils.logger import set_logger
 
 from .base import BaseModelCatalog, BaseModule
 from .configs import TableStructureRecognizerRTDETRv2Config
@@ -16,6 +17,8 @@ from .postprocessor import RTDETRPostProcessor
 from .utils.misc import calc_intersection, filter_by_flag, is_contained
 from .utils.visualizer import table_visualizer
 from .schemas import TableStructureRecognizerSchema
+
+logger = set_logger(__name__, "INFO")
 
 
 class TableStructureRecognizerModelCatalog(BaseModelCatalog):
@@ -137,12 +140,21 @@ class TableStructureRecognizer(BaseModule):
             self.model = None
 
             model = onnx.load(path_onnx)
-            if torch.cuda.is_available() and device == "cuda":
+            
+            # Try DirectML first (Windows AMD/Intel GPUs)
+            try:
+                import onnxruntime_directml
                 self.sess = onnxruntime.InferenceSession(
-                    model.SerializeToString(), providers=["CUDAExecutionProvider"]
+                    model.SerializeToString(), providers=["DmlExecutionProvider"]
                 )
-            else:
-                self.sess = onnxruntime.InferenceSession(model.SerializeToString())
+                logger.info("Using DirectML for ONNX inference.")
+            except (ImportError, Exception):
+                if torch.cuda.is_available() and device == "cuda":
+                    self.sess = onnxruntime.InferenceSession(
+                        model.SerializeToString(), providers=["CUDAExecutionProvider"]
+                    )
+                else:
+                    self.sess = onnxruntime.InferenceSession(model.SerializeToString())
 
         if self.model is not None:
             self.model.to(self.device)

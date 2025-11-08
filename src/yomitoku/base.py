@@ -105,6 +105,8 @@ class BaseModule:
 
     @device.setter
     def device(self, device):
+        # DirectML is only used via ONNX Runtime (DmlExecutionProvider)
+        # PyTorch models remain on CPU for stability
         if "cuda" in device:
             if torch.cuda.is_available():
                 self._device = torch.device(device)

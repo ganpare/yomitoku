@@ -18,9 +18,12 @@ from .utils.visualizer import rec_visualizer
 
 from .constants import ROOT_DIR
 from .schemas import TextRecognizerSchema
+from .utils.logger import set_logger
 
 import onnx
 import onnxruntime
+
+logger = set_logger(__name__, "INFO")
 
 
 class TextRecognizerModelCatalog(BaseModelCatalog):
@@ -71,12 +74,21 @@ class TextRecognizer(BaseModule):
             self.model = None
 
             model = onnx.load(path_onnx)
-            if torch.cuda.is_available() and device == "cuda":
+            
+            # Try DirectML first (Windows AMD/Intel GPUs)
+            try:
+                import onnxruntime_directml
                 self.sess = onnxruntime.InferenceSession(
-                    model.SerializeToString(), providers=["CUDAExecutionProvider"]
+                    model.SerializeToString(), providers=["DmlExecutionProvider"]
                 )
-            else:
-                self.sess = onnxruntime.InferenceSession(model.SerializeToString())
+                logger.info("Using DirectML for ONNX inference.")
+            except (ImportError, Exception):
+                if torch.cuda.is_available() and device == "cuda":
+                    self.sess = onnxruntime.InferenceSession(
+                        model.SerializeToString(), providers=["CUDAExecutionProvider"]
+                    )
+                else:
+                    self.sess = onnxruntime.InferenceSession(model.SerializeToString())
 
         if self.model is not None:
             self.model.to(self.device)
