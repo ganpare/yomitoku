@@ -9,6 +9,69 @@
 [![Document](https://img.shields.io/badge/docs-live-brightgreen)](https://kotaro-kinoshita.github.io/yomitoku/)
 [![PyPI Downloads](https://static.pepy.tech/badge/yomitoku)](https://pepy.tech/projects/yomitoku)
 
+---
+
+## 🚀 このフォークについて (ganpare/yomitoku)
+
+このリポジトリは [kotaro-kinoshita/yomitoku](https://github.com/kotaro-kinoshita/yomitoku) の**DirectML GPU 加速対応フォーク**です。
+
+### ✨ 追加機能
+
+- **Windows AMD/Intel GPU 対応**: DirectML を使用した GPU 加速に対応
+- **パフォーマンス向上**: 小画像で 11.9%、PDF で 8.6% の高速化を実現
+- **自動フォールバック**: CUDA 非搭載環境でも自動的に DirectML/CPU を使用
+
+### 📊 ベンチマーク結果
+
+| 環境 | 処理時間 (test.jpg) | 処理時間 (test.pdf) |
+|------|-------------------|-------------------|
+| 公式版 (CPU) | 1.93 sec | 3.01 sec |
+| **DirectML対応版** | **1.70 sec** ⚡ | **2.75 sec** ⚡ |
+| **改善率** | **11.9% 高速** | **8.6% 高速** |
+
+詳細は [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md) を参照してください。
+
+### 🛠️ 変更内容
+
+- `src/yomitoku/text_detector.py`: DirectML 対応追加
+- `src/yomitoku/text_recognizer.py`: DirectML 対応追加
+- `src/yomitoku/layout_parser.py`: DirectML 対応追加
+- `src/yomitoku/table_structure_recognizer.py`: DirectML 対応追加
+- ONNX Runtime で `DmlExecutionProvider` を優先使用
+- CUDA/CPU への自動フォールバック機能
+- 既存 API との完全互換性を維持
+
+### 💻 動作環境
+
+- **テスト環境**: Windows 11 + Ryzen AI Max+ 395
+- **推奨**: Windows 10/11 + AMD Radeon / Intel Arc GPU
+- **互換性**: CUDA 環境や CPU-only 環境でも動作
+
+### 📥 インストール (DirectML 版)
+
+```bash
+# 仮想環境作成
+conda create -n yomitoku-gpu python=3.11 -y
+conda activate yomitoku-gpu
+
+# DirectML 対応パッケージをインストール
+pip install torch-directml torchvision onnxruntime-directml
+
+# このリポジトリをクローン
+git clone https://github.com/ganpare/yomitoku.git
+cd yomitoku
+
+# 依存パッケージをインストール
+pip install -e . --no-deps
+pip install huggingface-hub lxml omegaconf opencv-python pyclipper pydantic shapely timm pypdfium2 onnx reportlab jaconv onnxscript pytest pytest-cov ruff
+```
+
+### 🔄 本家リポジトリとの同期
+
+定期的に本家リポジトリの更新を取り込む予定です。
+
+---
+
 ## 🌟 概要
 
 YomiToku は日本語に特化した AI 文章画像解析エンジン(Document AI)です。画像内の文字の全文 OCR およびレイアウト解析機能を有しており、画像内の文字情報や図表を認識、抽出、変換します。

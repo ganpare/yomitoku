@@ -9,6 +9,69 @@
 [![Document](https://img.shields.io/badge/docs-live-brightgreen)](https://kotaro-kinoshita.github.io/yomitoku-dev/)
 [![PyPI Downloads](https://static.pepy.tech/badge/yomitoku)](https://pepy.tech/projects/yomitoku)
 
+---
+
+## 🚀 About This Fork (ganpare/yomitoku)
+
+This repository is a **DirectML GPU acceleration fork** of [kotaro-kinoshita/yomitoku](https://github.com/kotaro-kinoshita/yomitoku).
+
+### ✨ Additional Features
+
+- **Windows AMD/Intel GPU Support**: GPU acceleration using DirectML
+- **Performance Improvements**: 11.9% faster on small images, 8.6% faster on PDFs
+- **Automatic Fallback**: Automatically uses DirectML/CPU in non-CUDA environments
+
+### 📊 Benchmark Results
+
+| Environment | Processing Time (test.jpg) | Processing Time (test.pdf) |
+|------------|---------------------------|---------------------------|
+| Official (CPU) | 1.93 sec | 3.01 sec |
+| **DirectML Fork** | **1.70 sec** ⚡ | **2.75 sec** ⚡ |
+| **Improvement** | **11.9% faster** | **8.6% faster** |
+
+See [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md) for detailed results.
+
+### 🛠️ Changes
+
+- `src/yomitoku/text_detector.py`: Added DirectML support
+- `src/yomitoku/text_recognizer.py`: Added DirectML support
+- `src/yomitoku/layout_parser.py`: Added DirectML support
+- `src/yomitoku/table_structure_recognizer.py`: Added DirectML support
+- Prioritizes `DmlExecutionProvider` in ONNX Runtime
+- Automatic fallback to CUDA/CPU
+- Maintains full backward compatibility with existing API
+
+### 💻 Tested Environment
+
+- **Test Platform**: Windows 11 + Ryzen AI Max+ 395
+- **Recommended**: Windows 10/11 + AMD Radeon / Intel Arc GPU
+- **Compatibility**: Also works in CUDA and CPU-only environments
+
+### 📥 Installation (DirectML Version)
+
+```bash
+# Create virtual environment
+conda create -n yomitoku-gpu python=3.11 -y
+conda activate yomitoku-gpu
+
+# Install DirectML packages
+pip install torch-directml torchvision onnxruntime-directml
+
+# Clone this repository
+git clone https://github.com/ganpare/yomitoku.git
+cd yomitoku
+
+# Install dependencies
+pip install -e . --no-deps
+pip install huggingface-hub lxml omegaconf opencv-python pyclipper pydantic shapely timm pypdfium2 onnx reportlab jaconv onnxscript pytest pytest-cov ruff
+```
+
+### 🔄 Sync with Upstream
+
+This fork will be periodically synced with the upstream repository.
+
+---
+
 ## 🌟 Introduction
 
 YomiToku is a Document AI engine specialized in Japanese document image analysis. It provides full OCR (optical character recognition) and layout analysis capabilities, enabling the recognition, extraction, and conversion of text and diagrams from images.
